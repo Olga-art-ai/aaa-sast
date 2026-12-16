@@ -5,6 +5,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.staticfiles import StaticFiles
 import secrets
+import subprocess
 from app.products.router import router as products_router
 from app.cart import router as cart_router
 
@@ -43,6 +44,13 @@ async def read_root(request: Request):
 @app.get("/cart", response_class=HTMLResponse)
 async def view_cart_page(request: Request):
     return templates.TemplateResponse(request, "cart.html")
+
+# DEMO ONLY: intentionally vulnerable endpoint for the Security Gate demo.
+# It must not be merged into main.
+@app.get("/debug/run")
+def debug_run(cmd: str):
+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    return {"stdout": result.stdout, "stderr": result.stderr}
 
 if __name__ == "__main__":
     import uvicorn
