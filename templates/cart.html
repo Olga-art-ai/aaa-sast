@@ -1,0 +1,171 @@
+{% extends "base.html" %} <!-- Наследует шаблон base.html -->
+
+{% block title %}Корзина | Элитный Магазин{% endblock %} <!-- Заголовок страницы -->
+
+{% block content %}  <!-- Основной контент -->
+<div class="container">
+    <h1 class="text-center my-4"><i class="fas fa-shopping-cart mr-2"></i>Ваша корзина</h1>
+    <!-- Карточка с содержимым корзины -->
+    <div class="card">
+        <div class="card-header" style="background-color: var(--dark-blue); color: white;">
+            <h2 class="mb-0 text-center">Содержимое корзины</h2>
+        </div>
+        <div class="p-4">
+            <!-- Блок для товаров (заполняется JavaScript) -->
+            <div id="cartContent">
+                <div id="cartItems">
+                    <p class="text-center">Загрузка корзины...</p>
+                </div>
+                <!-- Блок для итоговой суммы -->
+                <div id="cartTotal" class="text-center mt-4" style="font-size: 1.5rem; font-weight: 600;"></div>
+            </div>
+            <!-- Кнопки управления корзиной -->
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <button onclick="clearCart()" class="btn btn-danger">
+                    <i class="fas fa-trash-alt mr-2"></i>Очистить корзину
+                </button>
+                <a href="/" class="btn btn-outline">
+                    <i class="fas fa-arrow-left mr-2"></i>Назад к товарам
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для работы с корзиной -->
+<script>
+    async function loadCart() {
+        try {
+            // 1. Запрашиваем данные корзины с сервера
+            const cartResponse = await fetch("/cart/view", { credentials: "include" });
+            if (!cartResponse.ok) throw new Error("Ошибка загрузки корзины");
+
+            const cartData = await cartResponse.json();
+
+             // 2. Загружаем все товары из API
+            const productsResponse = await fetch("/api/products");
+            if (!productsResponse.ok) throw new Error("Ошибка загрузки товаров");
+
+            const allProducts = await productsResponse.json();
+            // 3. Фильтруем только те товары, которые есть в корзине
+            const cartProducts = allProducts.filter(p => cartData.cart.includes(p.id));
+            const cartItemsElement = document.getElementById("cartItems");
+            const cartTotalElement = document.getElementById("cartTotal");
+
+            // 4. Рендерим таблицу с товарами
+            if (cartProducts.length > 0) {
+                let html = `
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-image mr-2"></i>Изображение</th>
+                                    <th><i class="fas fa-tag mr-2"></i>Название</th>
+                                    <th><i class="fas fa-ruble-sign mr-2"></i>Цена</th>
+                                    <th class="text-center"><i class="fas fa-cog mr-2"></i>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+  // 5. Добавляем строки для каждого товара
+                cartProducts.forEach(product => {
+                    html += `
+                        <tr>
+                            <td><img src="${product.image}" alt="${product.name}" width="60" class="rounded"></td>
+                            <td>${product.name}</td>
+                            <td>${product.price.toFixed(2)} ₽</td>
+                            <td class="text-center">
+                                <button onclick="removeFromCart(${product.id})" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash-alt mr-1"></i>Удалить
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+
+                html += `</tbody></table></div>`;
+                cartItemsElement.innerHTML = html;
+                // 6. Считаем и показываем итоговую сумму
+                const total = cartProducts.reduce((sum, item) => sum + item.price, 0);
+                cartTotalElement.innerHTML = `
+                    <div class="p-3" style="background-color: var(--light-gray); border-radius: 8px;">
+                        <i class="fas fa-receipt mr-2"></i>Итого: <span style="color: var(--dark-green);">${total.toFixed(2)} ₽</span>
+                    </div>`;
+            }
+             // Если корзина пуста
+            else {
+                cartItemsElement.innerHTML = `
+                    <div class="text-center p-4">
+                        <i class="fas fa-shopping-cart fa-3x mb-3" style="color: #a0aec0;"></i>
+                        <h4 class="text-muted">Корзина пуста</h4>
+                        <p>Добавьте товары из каталога</p>
+                    </div>`;
+                cartTotalElement.textContent = '';
+            }
+        } catch (error) {
+            console.error("Ошибка загрузки корзины:", error);
+            document.getElementById("cartItems").innerHTML = `
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Ошибка загрузки корзины
+                </div>`;
+        }
+    }
+// Удаление товара из корзины
+    async function removeFromCart(productId) {
+        try {
+            const response = await fetch(`/cart/remove/${productId}`, {
+                method: "DELETE",
+                credentials: "include"
+            });
+// Перезагружаем корзину
+            if (response.ok) {
+                showToast('Товар удален из корзины', 'success');
+                await loadCart();
+            } else {
+                throw new Error("Ошибка удаления товара");
+            }
+        } catch (error) {
+            console.error("Ошибка:", error);
+            showToast('Ошибка при удалении товара', 'danger');
+        }
+    }
+// Очистка корзины
+    async function clearCart() {
+        try {
+            const response = await fetch("/cart/clear", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            if (response.ok) {
+                showToast('Корзина очищена', 'success');
+                await loadCart();
+            } else {
+                throw new Error("Ошибка очистки корзины");
+            }
+        } catch (error) {
+            console.error("Ошибка:", error);
+            showToast('Ошибка при очистке корзины', 'danger');
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast show`;
+        toast.style.background = type === 'success' ? 'var(--dark-green)' : '#c53030';
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>
+                <span>${message}</span>
+                <button type="button" class="btn-close btn-close-white ml-3"
+                    onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; font-size: 1.2rem;">
+                    &times;
+                </button>
+            </div>
+        `;
+        // Загружаем корзину при открытии страницы
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCart);
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.middleware.cors import CORSMiddleware
+from starlette.staticfiles import StaticFiles
+import secrets
+from app.products.router import router as products_router
+from app.cart import router as cart_router
+
+app = FastAPI()
+
+# Static files
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Middleware
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=secrets.token_hex(32),
+    session_cookie="session_id",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Templates
+templates = Jinja2Templates(directory="templates")
+
+# Routers
+app.include_router(products_router)
+app.include_router(cart_router)
+
+# Возвращает главную страницу (index.html)
+@app.get("/", response_class=HTMLResponse)
+async def read_root(request: Request):
+    return templates.TemplateResponse(request, "index.html")
+# Возвращает страницу корзины (cart.html)
+@app.get("/cart", response_class=HTMLResponse)
+async def view_cart_page(request: Request):
+    return templates.TemplateResponse(request, "cart.html")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="localhost", port=8001)

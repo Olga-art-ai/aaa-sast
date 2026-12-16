@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Элитный Магазин{% endblock %}</title>
+        <!-- Здесь будут заголовки страницы. Например, «Корзина» для cart.html -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet"> <!-- Шрифты -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"> <!-- Иконки -->
+
+    <!--<style> задаёт глобальные стили (например, цвета кнопок, шрифты)-->
+    <style>
+        :root {
+            --dark-blue: #1a365d;
+            --medium-blue: #2c5282;
+            --light-blue: #4299e1;
+            --dark-green: #1a4532;
+            --medium-green: #2d6a4f;
+            --light-green: #48bb78;
+            --light-gray: #f7fafc;
+            --dark-gray: #2d3748;
+        }
+        /* Общие стили для всего сайта */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background-color: var(--dark-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--medium-blue);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--dark-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: var(--medium-green);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: #c53030;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #e53e3e;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--dark-blue);
+            color: var(--dark-blue);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--dark-blue);
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: var(--light-gray);
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 { margin-top: 1.5rem; }
+        .mb-4 { margin-bottom: 1.5rem; }
+        .my-4 { margin-top: 1.5rem; margin-bottom: 1.5rem; }
+        .p-4 { padding: 1.5rem; }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--light-blue);
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+            border-radius: 5px;
+            padding: 15px 20px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    {% block content %}{% endblock %} <!-- Блок для основного контента страницы -->
+    <!-- Сюда подставится содержимое из index.html или cart.html -->
+
+    <script src="/static/scripts/script.js"></script> <!-- Подключение общего JS-файла -->
+    <!-- script.js — общий JavaScript для всех страниц (работа с корзиной, товарами). -->
+</body>
+</html>
+
+<!-- Данный файл основа нужна чтобы недублировать код в других html -->

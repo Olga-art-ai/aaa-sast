@@ -1,0 +1,8 @@
+.venv/
+.venv-broken/
+.idea/
+__pycache__/
+*.py[cod]
+reports/
+semgrep.sarif
+.env
